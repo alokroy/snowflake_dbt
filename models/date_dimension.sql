@@ -1,13 +1,35 @@
-WITH CTE AS (
-    SELECT STARTED_AT,
-    DATE(STARTED_AT) as date_started_at,
-    Hour(STARTED_AT) As hour_started_at,MONTH(STARTED_AT) As month_started_at,
+{{ config(materialized='view') }}
 
-    {{get_season('STARTED_AT')}}  As Station_of_year
-    {{day_type('STARTED_AT')}}  As day_type,
+WITH BASE AS (
 
-    FROM DEMO.DEMO_SCHEMA.BIKE
+    SELECT
+        TRY_TO_TIMESTAMP_NTZ(STARTED_AT) AS STARTED_TIMESTAMP
+
+    FROM {{ ref('stg_bike') }}
+
     WHERE STARTED_AT IS NOT NULL
+
+),
+
+CTE AS (
+
+    SELECT
+        STARTED_TIMESTAMP,
+
+        DATE(STARTED_TIMESTAMP) AS DATE_STARTED_AT,
+
+        HOUR(STARTED_TIMESTAMP) AS HOUR_STARTED_AT,
+
+        MONTH(STARTED_TIMESTAMP) AS MONTH_STARTED_AT,
+
+        {{ get_season('STARTED_TIMESTAMP') }} AS SEASON_OF_YEAR,
+
+        {{ day_type('STARTED_TIMESTAMP') }} AS DAY_TYPE
+
+    FROM BASE
+
+    WHERE STARTED_TIMESTAMP IS NOT NULL
+
 )
 
 SELECT *
